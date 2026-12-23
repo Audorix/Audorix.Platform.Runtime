@@ -1,0 +1,56 @@
+name: Publish Runtime packages
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Require source and package licenses
+        shell: bash
+        run: |
+          test -s LICENSE || { echo "LICENSE must be selected before publishing." >&2; exit 1; }
+          for project in \
+            src/Audorix.Platform.Runtime/Audorix.Platform.Runtime.csproj \
+            src/Audorix.Platform.Runtime.PostgreSql/Audorix.Platform.Runtime.PostgreSql.csproj; do
+            grep -Eq '<PackageLicense(Expression|File)>[^<]+</PackageLicense(Expression|File)>' "$project" || {
+              echo "Package license metadata is missing from ${project}" >&2
+              exit 1
+            }
+          done
+
+      - name: Validate release version
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          for project in \
+            src/Audorix.Platform.Runtime/Audorix.Platform.Runtime.csproj \
+            src/Audorix.Platform.Runtime.PostgreSql/Audorix.Platform.Runtime.PostgreSql.csproj; do
+            grep -q "<PackageVersion>${version}</PackageVersion>" "$project" || {
+              echo "Tag version ${version} does not match ${project}" >&2
+              exit 1
+            }
+          done
+
+      - name: Pack Runtime packages
+        run: |
+          dotnet pack src/Audorix.Platform.Runtime/Audorix.Platform.Runtime.csproj --configuration Release --output artifacts
+          dotnet pack src/Audorix.Platform.Runtime.PostgreSql/Audorix.Platform.Runtime.PostgreSql.csproj --configuration Release --output artifacts
+
+      - name: Publish NuGet packages
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key "$NUGET_API_KEY" --source https://api.nuget.org/v3/index.json --skip-duplicate

@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/Audorix.Platform.Runtime/Audorix.Platform.Runtime.csproj" />
+  <Project Path="src/Audorix.Platform.Runtime.PostgreSql/Audorix.Platform.Runtime.PostgreSql.csproj" />
+</Solution>

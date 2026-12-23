@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>Audorix.Platform.Runtime.PostgreSql</AssemblyName>
+    <RootNamespace>Audorix.Platform.Api.Persistence.PostgreSqlMigrations</RootNamespace>
+    <PackageId>Audorix.Platform.Runtime.PostgreSql</PackageId>
+    <PackageVersion>0.86.0</PackageVersion>
+    <Authors>Audorix</Authors>
+    <Description>PostgreSQL-specific migrations for Audorix Platform Runtime.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Audorix.Platform.Runtime/Audorix.Platform.Runtime.csproj" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>
